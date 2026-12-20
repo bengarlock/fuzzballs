@@ -1,4 +1,4 @@
-const LOGIN_API_URL =
+export const LOGIN_API_URL =
     process.env.FEATHERBALLS_LOGIN_API_URL ||
     process.env.FUZZBALLS_LOGIN_API_URL ||
     process.env.BENGARLOCK_LOGIN_API_URL ||

@@ -1,78 +1,11 @@
-'use client'
-import {globalStore} from "@/app/globalstore";
-import {useEffect} from "react";
-import getIncognitoStatus from "@/app/admin/getIncognitoStatus";
-import Image from "next/image";
-import incognitoImage from "@/public/media/incognito.png";
-import {APP_BASE_PATH} from "@/app/config";
-import ToggleSwitch from "@/app/admin/ToggleSwitch";
-import SamanthaToggle from "@/app/admin/SamanthaToggle";
+import {cookies} from "next/headers";
+import {redirect} from "next/navigation";
+import AdminPanel from "@/app/admin/AdminPanel";
+import {AUTH_COOKIE_NAME, checkAdminToken} from "@/app/api/admin-auth";
 
-const Admin = () => {
+export default async function AdminPage() {
+    const token = (await cookies()).get(AUTH_COOKIE_NAME)?.value;
+    if (await checkAdminToken(token) !== "admin") redirect("/admin/login");
 
-    const {incognitoJob, setIncognitoJob} = globalStore()
-
-    useEffect(() => {
-        getIncognitoStatus(setIncognitoJob);
-    }, [setIncognitoJob]);
-
-    const handleToggle = () => {
-        const payload = {
-            method: 'PATCH',
-            headers: {
-                "Accept": "application/json",
-                "content-type": "application/json",
-            },
-            body: JSON.stringify(
-                {
-                    running: !incognitoJob.running
-                }
-            )
-        }
-
-        let newIncognitoJob = {...incognitoJob}
-        newIncognitoJob.running = !newIncognitoJob.running
-
-        fetch(`${APP_BASE_PATH}/api/incognito-status`, payload)
-            .then(res => res.json())
-            .then(() => setIncognitoJob(newIncognitoJob))
-            .catch(err => console.log(err))
-
-    };
-
-    return (
-        <>
-            {incognitoJob.id ? (
-                <div className="flex flex-col items-center bg-gray-800 p-8 min-h-screen w-full">
-                    <h1>ADMIN</h1>
-                    <h2 className="text-xl font-semibold mb-4">Incognito Mode</h2>
-                    <ToggleSwitch
-                        label="Incognito Mode"
-                        checked={incognitoJob.running}
-                        onChange={handleToggle}
-                    />
-                    <SamanthaToggle/>
-                    <div className='m-3'>
-                        <a href='https://bengarlock.com/featherballs/'>Home</a>
-                    </div>
-                </div>
-            ) : (
-                <div className="flex flex-col items-center bg-gray-800 p-8 min-h-screen w-full">
-                    <div className="flex items-center justify-center mt-20">
-                        <Image
-                            className="rounded-full overflow-hidden w-[300px] h-[300px] animate-bounce"
-                            src={incognitoImage}
-                            alt="Loading"
-                        />
-                    </div>
-                    <div>
-                        Loading...
-                    </div>
-                </div>
-            )
-            }
-        </>
-    )
+    return <AdminPanel/>;
 }
-
-export default Admin
