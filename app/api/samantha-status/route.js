@@ -1,5 +1,6 @@
 import {NextResponse} from 'next/server';
 import {createJob, fetchJob, updateJob} from '../job-status';
+import {requireAdmin} from '../admin-auth';
 
 const SAMANTHA_JOB_NAME = 'fuzzballs_samantha';
 
@@ -17,6 +18,9 @@ export async function GET() {
 }
 
 export async function PATCH(request) {
+    const denied = await requireAdmin(request);
+    if (denied) return denied;
+
     let payload;
     try {
         payload = await request.json();

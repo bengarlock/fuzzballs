@@ -33,6 +33,7 @@ Optional overrides:
 
 ```bash
 FEATHERBALLS_LOGIN_API_URL=
+FEATHERBALLS_VERIFY_TOKEN_API_URL=
 FEATHERBALLS_JOB_STATUS_API_URL=
 FEATHERBALLS_WEATHER_API_URL=
 FEATHERBALLS_UNIFI_EVENTS_API_URL=
@@ -40,6 +41,14 @@ FEATHERBALLS_NVR_CLIPS_API_URL=
 ```
 
 Legacy `FUZZBALLS_*` variables remain supported during the production transition.
+
+## Admin sign-in
+
+`/admin` and the `PATCH` routes behind its switches require a staff account.
+Sign-in uses the `portfolioAuthToken` cookie shared by the other
+bengarlock.com apps, and every request checks the token with the backend.
+For a local production build over HTTP, set `AUTH_COOKIE_SECURE=false` and
+`AUTH_COOKIE_DOMAIN=`.
 
 ## Voyager stream operations
 
