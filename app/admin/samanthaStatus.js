@@ -1,8 +1,10 @@
 import {APP_BASE_PATH} from "@/app/config";
+import {goToLogin} from "@/app/admin/session";
 
 const SAMANTHA_API = `${APP_BASE_PATH}/api/samantha-status`;
 
 async function readEnabled(response) {
+    if (response.status === 401) goToLogin();
     const result = await response.json().catch(() => ({}));
     if (!response.ok || typeof result.enabled !== "boolean") {
         throw new Error(result.message || result.detail || `HTTP ${response.status}`);
